@@ -1,6 +1,5 @@
 import random
 
-
 class RubiksCube:
 
     # Face colors
@@ -29,6 +28,7 @@ class RubiksCube:
         self.faces = {
             face: [[color] * 3 for _ in range(3)] for face, color in self.FACE_COLORS.items()
         }
+        self.viewer = None
 
     @staticmethod
     def _3D_position(face, row, col):
@@ -110,6 +110,8 @@ class RubiksCube:
         repetitions = 2 if suffix == "2" else (3 if suffix == "'" else 1)
         for _ in range(repetitions):
             self._turn_clockwise(face)
+        if self.viewer:
+            self.viewer.update(self)
 
     def is_solved(self):
         return all(
@@ -188,15 +190,25 @@ class RubiksCube:
 
         print()
 
+    def show(self, delay=0.1):
+        """Open the live 3D view; it redraws after every move."""
+        from cube_view import CubeView
+        self.viewer = CubeView(delay)
+        self.viewer.update(self)
+
 def main():
     cube = RubiksCube()
     cube.display()
+    cube.show()
     while True:
         move = input("Move (R, R', R2, etc.), scramble [length], solve, show, or quit: ").strip()
         if move.lower() == "quit":
             break
         if move.lower() == "show":
             cube.display()
+            continue
+        if move.lower() == "view":
+            cube.show()
             continue
         try:
             command = move.lower().split()
@@ -208,6 +220,8 @@ def main():
             elif move.lower() == "solve":
                 for stage, moves in cube.solve().items():
                     print(f"{stage}: {' '.join(moves) or '(already complete)'}")
+                    for move in moves:
+                        cube.turn(move)
             else:
                 cube.turn(move)
             cube.display()
