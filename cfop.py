@@ -171,5 +171,5 @@ def solve(cube):
             working.turn(move)
     if not working.is_solved():
         raise RuntimeError('CFOP solution verification failed.')
-    cube.faces = working.faces
+    # cube.faces = working.faces
     return result
