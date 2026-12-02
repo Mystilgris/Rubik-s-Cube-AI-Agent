@@ -133,10 +133,71 @@ class RubiksCube:
             moves.append(move)
         return moves
 
-    def solve(self):
-        """Apply CFOP and return an ordered mapping of stage names to moves."""
+    def solve(self, search = "bfs"):
+        """Return CFOP moves by stage without changing the cube."""
         from cfop import solve
-        return solve(self)
+        return solve(self, search_method= search)
+
+    def solve_kociemba(self):
+        """Return verified two-phase moves without changing the cube."""
+        # An already solved cube needs zero moves, so skip loading the solver.
+        if self.is_solved():
+            return {"Kociemba": []}
+
+        # Load the optional library when this solver is requested.
+        # Cube here is the library's representation. RubiksCube is ours.
+        try:
+            from rubik_solver import Cube, init_solver, solve
+        except ModuleNotFoundError as error:
+            if error.name != "rubik_solver":
+                raise
+            raise RuntimeError("Install Kociemba with: py -m pip install rubik-solver-py==0.1.1") from error
+
+        # The library reads nine stickers per face in this exact order.
+        face_order = "URFDLB"
+        # A letter identifies the sticker's home face. White maps to U
+        # even when that sticker is currently on another face.
+        color_to_letter = {
+            self.FACE_COLORS[self.FACE_LETTERS[letter]]: letter
+            for letter in face_order
+        }
+        # Read the current grids face by face and row by row to make one
+        # 54-character string. Each character describes one sticker slot.
+        try:
+            facelets = "".join(
+                color_to_letter[sticker]
+                for letter in face_order
+                for row in self.faces[self.FACE_LETTERS[letter]]
+                for sticker in row
+            )
+        except KeyError as error:
+            raise ValueError(f"Unknown sticker color: {error.args[0]}") from error
+
+        # Convert the string to the library's internal cube representation,
+        # then check that the pieces describe a legal cube before searching.
+        solver_cube = Cube.from_string(facelets)
+        validity = solver_cube.verify()
+        if validity is not True:
+            raise ValueError(f"Invalid cube: {validity}")
+        # Prepare the lookup tables that guide the two-phase search.
+        # The library reuses these tables on later calls.
+        init_solver()
+        solution = solve(solver_cube)
+        if solution is None:
+            raise RuntimeError("Kociemba did not find a solution within its move limit.")
+
+        # Split the solution into individual turns, such as R, U2, and F'.
+        moves = solution.split()
+        # Copy each sticker row so verification can turn a separate cube.
+        # The copy starts without a viewer, so these turns happen offscreen.
+        check = RubiksCube()
+        check.faces = {f: [row[:] for row in grid] for f, grid in self.faces.items()}
+        for move in moves:
+            check.turn(move)
+        if not check.is_solved():
+            raise RuntimeError("Kociemba solution verification failed.")
+        # Use the same stage-to-moves format as CFOP for shared playback.
+        return {"Kociemba": moves}
 
     @staticmethod
     def _color_sticker(color):
@@ -201,7 +262,8 @@ def main():
     cube.display()
     cube.show()
     while True:
-        move = input("Move (R, R', R2, etc.), scramble [length], solve, show, or quit: ").strip()
+        move = input(
+            "Move: R, L, U, D, F, B, and add ' for prime moves, scramble, solve, solve astar, solve kociemba, show, or quit: ").strip()
         if move.lower() == "quit":
             break
         if move.lower() == "show":
@@ -217,9 +279,18 @@ def main():
                     raise ValueError("Usage: scramble [length]")
                 length = int(command[1]) if len(command) == 2 else 20
                 print("Scramble:", " ".join(cube.scramble(length)))
-            elif move.lower() == "solve":
-                for stage, moves in cube.solve().items():
+            elif command in (["solve"], ["solve", "astar"], ["solve", "kociemba"]):
+                # Choose the solver, then play its verified moves on the live cube.
+                if command == ["solve", "astar"]:
+                    solution = cube.solve(search="astar")
+                elif command == ["solve", "kociemba"]:
+                    solution = cube.solve_kociemba()
+                else:
+                    solution = cube.solve()
+                for stage, moves in solution.items():
                     print(f"{stage}: {' '.join(moves) or '(already complete)'}")
+                    # Apply each verified move to the live cube. turn() updates
+                    # the attached 3D viewer after each move.
                     for move in moves:
                         cube.turn(move)
             else:
