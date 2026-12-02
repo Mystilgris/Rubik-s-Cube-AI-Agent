@@ -9,7 +9,7 @@ HEX = {"White": "#ffffff", "Yellow": "#ffd500", "Red": "#c41e3a",
 
 
 class CubeView:
-    def __init__(self, delay=0.3):
+    def __init__(self, delay=0.1):
         self.delay = delay  # seconds to pause after each move
         self.fig = None
 

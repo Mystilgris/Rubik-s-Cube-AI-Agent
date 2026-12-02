@@ -29,6 +29,7 @@ class RubiksCube:
             face: [[color] * 3 for _ in range(3)] for face, color in self.FACE_COLORS.items()
         }
         self.viewer = None
+        self.previous_scramble = None
 
     @staticmethod
     def _3D_position(face, row, col):
@@ -126,11 +127,11 @@ class RubiksCube:
         rng = rng or random
         moves = []
         for _ in range(length):
-            choices = [face for face in self.FACE_LETTERS
-                       if not moves or face != moves[-1][0]]
+            choices = [face for face in self.FACE_LETTERS if not moves or face != moves[-1][0]]
             move = rng.choice(choices) + rng.choice(("", "'", "2"))
             self.turn(move)
             moves.append(move)
+        self.previous_scramble = moves
         return moves
 
     def solve(self, search = "bfs"):
@@ -251,7 +252,7 @@ class RubiksCube:
 
         print()
 
-    def show(self, delay=0.1):
+    def display3D(self, delay=0.1):
         """Open the live 3D view; it redraws after every move."""
         from cube_view import CubeView
         self.viewer = CubeView(delay)
@@ -260,17 +261,35 @@ class RubiksCube:
 def main():
     cube = RubiksCube()
     cube.display()
-    cube.show()
+    cube.display3D()
     while True:
         move = input(
-            "Move: R, L, U, D, F, B, and add ' for prime moves, scramble, solve, solve astar, solve kociemba, show, or quit: ").strip()
+            "Move: R, L, U, D, F, B, and add ' for prime moves, scramble, rescramble, solve, solve astar, solve kociemba, show2D, show3D, statistics, or quit: ").strip()
         if move.lower() == "quit":
             break
-        if move.lower() == "show":
+        if move.lower() == "show2D":
             cube.display()
             continue
-        if move.lower() == "view":
-            cube.show()
+        if move.lower() == "show3D":
+            cube.display3D()
+            continue
+        if move.lower() == "rescramble":
+            if (cube.previous_scramble == None):
+                print("No scramble available. Please scramble first to use this function.")
+            else:
+                for move in cube.previous_scramble:
+                    cube.turn(move)
+                print("Scramble:", " ".join(cube.previous_scramble))
+                cube.display()
+            continue
+        if move.lower() == "statistics":
+            import benchmark
+            warmup = benchmark.warm_up()
+            results = benchmark.benchmark(warmup=warmup)
+            summary = benchmark.summarize(results, warmup)
+            print(summary)
+            benchmark.save_csv(results)
+            benchmark.save_summary(summary)
             continue
         try:
             command = move.lower().split()
