@@ -59,7 +59,7 @@ def warm_up():
         results[name] = (ms, error)
     return results
 
-def benchmark(scramble_lengths=(5, 10, 20, 25), trials=20, seed=445, warmup=None):
+def benchmark(scramble_lengths=(5, 10, 20, 25), trials=100, seed=42, warmup=None):
     # Exclude one-time setup cost from the timed trials. Pass in the result of
     # warm_up() to report it otherwise warm up here and discard the numbers.
     if warmup is None:

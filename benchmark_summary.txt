@@ -1,18 +1,21 @@
 Solver      Scr  Solved  Moves avg   med    ms avg    ms med    ms max
-CFOP BFS      5  20/20        56.7    64      18.1      17.8      39.1
-CFOP A*       5  20/20        53.5    64      44.2      31.6     190.2
-Kociemba      5  20/20        10.8    12      12.2       5.7      85.4
-CFOP BFS     10  20/20        76.2    76      25.1      24.9      42.2
-CFOP A*      10  20/20        79.8    81     243.1     101.9    1641.5
-Kociemba     10  20/20        18.1    18     278.5      21.1    2523.7
-CFOP BFS     20  20/20        76.8    78      28.7      27.3      43.8
-CFOP A*      20  20/20        84.0    84     356.1     279.0    1486.8
-Kociemba     20  20/20        21.5    22     260.3     127.2     989.7
+CFOP BFS      5 100/100       53.9    64      16.6      16.0      53.0
+CFOP A*       5 100/100       52.6    64      34.5      27.6     141.0
+Kociemba      5 100/100       10.6    12      13.4       4.1     180.5
+CFOP BFS     10 100/100       76.0    76      20.9      19.2      56.9
+CFOP A*      10 100/100       77.8    79     161.8      68.4    2415.8
+Kociemba     10 100/100       17.3    18     100.4      15.7    1919.8
+CFOP BFS     20 100/100       77.5    78      22.8      20.9      49.1
+CFOP A*      20 100/100       81.2    82     254.5     219.9    1123.7
+Kociemba     20 100/100       21.6    22     269.4     139.7    2826.9
+CFOP BFS     25 100/100       77.6    77      22.2      20.8      38.5
+CFOP A*      25 100/100       79.1    78     286.3     220.4    1106.1
+Kociemba     25 100/100       21.7    22     312.2     183.3    1892.1
 
 First-call cost (imports, lookup tables, caches; excluded from the table above)
 Item                         ms
-CFOP shared setup           4.7
-CFOP BFS                   18.5
-CFOP A*                    13.9
-Kociemba                  165.6
+CFOP shared setup           4.9
+CFOP BFS                   19.4
+CFOP A*                    14.7
+Kociemba                  140.5
 Both CFOP solvers use a shared cache so we measure the cache set up separately. Each solver's own line excludes it.
